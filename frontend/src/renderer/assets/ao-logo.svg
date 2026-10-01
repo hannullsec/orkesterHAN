@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Orkestra logo (Orkestra fork'u için; AO logosunun yerine geçer) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="#1e3a8a"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#ffffff" stroke-width="56"/>
+  <line x1="300" y1="212" x2="420" y2="92" stroke="#93c5fd" stroke-width="28" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="34" fill="#93c5fd"/>
+</svg>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+	<head>
+		<meta charset="utf-8" />
+		<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'" />
+		<title>Maskot</title>
+		<link rel="stylesheet" href="style.css" />
+	</head>
+	<body>
+		<div id="kok">
+			<section id="balon" aria-label="Konuşma balonu" hidden>
+				<header>
+					<span>Not</span>
+					<button id="kapat" type="button" aria-label="Kapat" title="Kapat">×</button>
+				</header>
+				<textarea id="metin" aria-label="Metin" placeholder="Konuş ya da yaz…"></textarea>
+				<p id="sesDurum" hidden></p>
+				<footer>
+					<button id="kopyala" type="button">Kopyala</button>
+					<button id="duzenle" type="button">Düzenle</button>
+					<button id="sil" type="button">Sil</button>
+					<button id="gonder" type="button" class="birincil">Gönder</button>
+				</footer>
+				<p id="geri" role="status" hidden></p>
+			</section>
+			<div id="kart">
+				<div id="maskot" role="img">
+					<div id="sprite"></div>
+					<svg id="ekran" aria-hidden="true" shape-rendering="crispEdges"></svg>
+				</div>
+				<div class="dugmeler">
+					<button id="notBtn" type="button" aria-label="Not yaz" title="Not yaz">
+						<svg viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.4 2.6a1 1 0 0 1 3 3l-9 9a2 2 0 0 1-.9.5l-2.9.8a.5.5 0 0 1-.6-.6l.8-2.9a2 2 0 0 1 .5-.9z" /></svg>
+					</button>
+					<button id="sesBtn" type="button" aria-label="Ses" title="Ses" disabled>
+						<svg viewBox="0 0 24 24"><path d="M12 19v3" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><rect x="9" y="2" width="6" height="13" rx="3" /></svg>
+					</button>
+				</div>
+			</div>
+		</div>
+		<script src="ekran.js"></script>
+		<script src="balon.js"></script>
+		<script src="kayit.js"></script>
+		<script src="widget.js"></script>
+	</body>
+</html>

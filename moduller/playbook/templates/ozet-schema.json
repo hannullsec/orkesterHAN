@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["durum", "dosyalar", "ozet"],
+  "properties": {
+    "durum": { "type": "string", "enum": ["bitti", "yapamadim"] },
+    "dosyalar": { "type": "array", "items": { "type": "string" } },
+    "ozet": { "type": "string" }
+  }
+}

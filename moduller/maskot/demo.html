@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Maskot demo</title>
+<style>
+  body { margin: 0; min-height: 100vh; background: #0b2a1c; color: #e8e4d8; font: 14px/1.4 system-ui, sans-serif;
+         display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 32px 16px; box-sizing: border-box; }
+  h1 { font-size: 18px; margin: 0; }
+  .durumlar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 640px; }
+  .durumlar button { border: 1px solid #3a5a48; background: #123826; color: inherit; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+  .durumlar button[aria-pressed="true"] { background: #e8e4d8; color: #0b2a1c; }
+  .ayar { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; align-items: center; }
+  .log { font: 12px monospace; opacity: .7; min-height: 1.4em; }
+  details img { image-rendering: pixelated; width: 384px; background: #123826; }
+</style>
+</head>
+<body>
+<h1>Maskot prototipi (A10)</h1>
+<div id="kok"></div>
+<script src="vendor/react.production.min.js"></script>
+<script src="vendor/react-dom.production.min.js"></script>
+<script src="atlas.js"></script>
+<script src="Maskot.js"></script>
+<script>
+  var h = React.createElement;
+  var ADLAR = { bosta: "Boşta", calisiyor: "Çalışıyor", bitti: "Bitti", hata: "Hata",
+                kota: "Kota doldu", dinliyor: "Dinliyor", bildirim: "Bildirim" };
+
+  function Demo() {
+    var ilk = new URLSearchParams(location.search).get("durum") || "bosta";
+    var s = React.useState(ilk), durum = s[0], setDurum = s[1];
+    var i = React.useState(2), isci = i[0], setIsci = i[1];
+    var b = React.useState(1), bildirim = b[0], setBildirim = b[1];
+    var l = React.useState(""), log = l[0], setLog = l[1];
+    var o = React.useState(4), olcek = o[0], setOlcek = o[1];
+
+    return h(React.Fragment, null,
+      h(Maskot, { durum: durum, isciSayisi: isci, slotSayisi: 3, bildirimSayisi: bildirim, olcek: olcek,
+        kotaSifirlanma: "14:30",
+        onYeniGorev: function () { setIsci(Math.min(3, isci + 1)); setDurum("calisiyor"); setLog("Yeni görev → orkestratöre gönderildi"); },
+        onSes: function () { setDurum(durum === "dinliyor" ? "bosta" : "dinliyor"); setLog("Ses butonu"); },
+        onBildirim: function () { setBildirim(0); setLog("Bildirimler okundu"); } }),
+      h("div", { className: "log" }, log),
+      h("div", { className: "durumlar", role: "group", "aria-label": "Durum" },
+        Maskot.DURUMLAR.map(function (d) {
+          return h("button", { key: d, "aria-pressed": d === durum, onClick: function () { setDurum(d); } }, ADLAR[d]);
+        })),
+      h("div", { className: "ayar" },
+        h("label", null, "Çalışan işçi: ",
+          h("input", { type: "range", min: 0, max: 3, value: isci, onChange: function (e) { setIsci(+e.target.value); } }), " " + isci + "/3"),
+        h("label", null, "Bildirim: ",
+          h("input", { type: "number", min: 0, max: 20, value: bildirim, style: { width: 48 },
+            onChange: function (e) { setBildirim(+e.target.value); } })),
+        h("label", null, "Ölçek: ",
+          h("select", { value: olcek, onChange: function (e) { setOlcek(+e.target.value); } },
+            [2, 3, 4, 6].map(function (n) { return h("option", { key: n, value: n }, n + "×"); })))),
+      h("details", null, h("summary", null, "Sprite atlası (48 px, 7 satır × 2–4 kare)"),
+        h("img", { src: "atlas.png", alt: "atlas" })));
+  }
+
+  ReactDOM.createRoot(document.getElementById("kok")).render(h(Demo));
+</script>
+</body>
+</html>

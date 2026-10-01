@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Ses ile prompt — demo</title>
+<style>
+  body { font: 15px system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; }
+  label { display: block; margin: 12px 0 4px; color: #555; }
+  input[type=text] { width: 260px; padding: 6px; }
+  .satir { display: flex; gap: 8px; align-items: flex-start; }
+  textarea { flex: 1; height: 140px; padding: 8px; font: inherit; }
+  #mik { width: 48px; height: 48px; font-size: 22px; border-radius: 50%; border: 1px solid #aaa; cursor: pointer; background: #fff; }
+  #mik.kayit { background: #e33; color: #fff; }
+  #mik:disabled { opacity: .5; }
+  #durum { margin-top: 8px; min-height: 1.2em; color: #555; }
+  #durum.hata { color: #c00; }
+</style>
+</head>
+<body>
+<h2>Ses ile prompt (yerel whisper-server)</h2>
+
+<label for="sunucu">whisper-server adresi</label>
+<input id="sunucu" type="text" value="http://127.0.0.1:8178">
+
+<label for="metin">Prompt</label>
+<div class="satir">
+  <textarea id="metin" placeholder="Mikrofona tıkla ya da Ctrl+Space basılı tutup konuş…"></textarea>
+  <button id="mik" type="button" title="Tıkla ya da Ctrl+Space basılı tut">🎤</button>
+</div>
+<div id="durum"></div>
+
+<label for="dosya">Mikrofon yerine ses dosyası dene (wav/mp3/ogg)</label>
+<input id="dosya" type="file" accept="audio/*">
+
+<p><small>Metin yalnız kutuya yazılır; hiçbir yere gönderilmez.</small></p>
+
+<script src="ses-kayit.js"></script>
+<script>
+  const { SesKaydedici, basKonusBagla, blobu16kMonoYap, wavKodla, yaziyaCevir } = SesKayit;
+  const $ = (id) => document.getElementById(id);
+  const sunucu = $("sunucu"), metin = $("metin"), mik = $("mik"), durum = $("durum");
+  sunucu.value = localStorage.getItem("whisperSunucu") || sunucu.value;
+  sunucu.addEventListener("change", () => localStorage.setItem("whisperSunucu", sunucu.value.trim()));
+
+  const k = new SesKaydedici();
+  const goster = (yazi, hata) => { durum.textContent = yazi; durum.className = hata ? "hata" : ""; };
+
+  // İmleç konumuna ekle (bileşendeki onMetin'in demo karşılığı).
+  function ekle(yazi) {
+    if (!yazi) return;
+    const { selectionStart: a, selectionEnd: b, value: v } = metin;
+    const onek = a > 0 && !/\s$/.test(v.slice(0, a)) ? " " : "";
+    metin.value = v.slice(0, a) + onek + yazi + v.slice(b);
+    metin.selectionStart = metin.selectionEnd = a + onek.length + yazi.length;
+    metin.focus();
+  }
+
+  function basla() {
+    if (k.kaydediyor) return;
+    mik.classList.add("kayit"); mik.textContent = "⏺"; goster("Kaydediliyor…");
+    k.baslat().catch((e) => { sifirla(); goster("Mikrofon: " + e.message, true); });
+  }
+
+  async function birak() {
+    if (!k.kaydediyor) return;
+    mik.classList.remove("kayit"); mik.textContent = "…"; mik.disabled = true; goster("Çözümleniyor…");
+    const t0 = performance.now();
+    try {
+      ekle(await k.bitir(sunucu.value.trim()));
+      goster("Tamam (" + Math.round(performance.now() - t0) + " ms)");
+    } catch (e) {
+      goster(e.message, true);
+    }
+    sifirla();
+  }
+
+  function sifirla() { mik.classList.remove("kayit"); mik.textContent = "🎤"; mik.disabled = false; }
+
+  mik.addEventListener("click", () => (k.kaydediyor ? birak() : basla()));
+  basKonusBagla(window, { basla, birak });
+
+  $("dosya").addEventListener("change", async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    goster("Dosya çözümleniyor…");
+    try {
+      ekle(await yaziyaCevir(wavKodla(await blobu16kMonoYap(f)), sunucu.value.trim()));
+      goster("Tamam: " + f.name);
+    } catch (err) {
+      goster(err.message, true);
+    }
+    e.target.value = "";
+  });
+</script>
+</body>
+</html>

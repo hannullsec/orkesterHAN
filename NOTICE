@@ -1,0 +1,19 @@
+orkesterHAN
+Copyright 2026 orkesterHAN contributors
+
+This product is a modified version of Agent Orchestrator
+(https://github.com/Untrivial-ai/agent-orchestrator), Copyright Untrivial and
+the Agent Orchestrator contributors, licensed under the Apache License,
+Version 2.0. See LICENSE.
+
+Modifications (2026): rebranded as orkesterHAN; Turkish default UI;
+green-on-black theme and new logo; Codex multi-account slots with automatic
+selection and queue; playbook runner with acceptance gate; usage page with
+ccusage tables; local whisper.cpp voice dictation; pixel mascot and desktop
+widget; telemetry and upstream update checks disabled by default; separate
+data directory, port and app identity. A file-by-file list of changes is kept
+in PATCHES.md. Helper scripts in moduller/ are original work under the same
+license.
+
+orkesterHAN is not affiliated with or endorsed by Untrivial, Anthropic or
+OpenAI.

@@ -1,6 +1,6 @@
 // Maskot ekranındaki Türkçe durum yazısı (Orkestra mascot-screen.ts). 3x5 piksel yazı tipi;
 // İ noktası, Ö/Ü noktaları, Ğ şapkası, Ç/Ş çengeli bir satır üstte/altta: hücre 3x7.
-// Ekrana sığmayan yazı kayan yazı olur. Tarayıcıda window.Ekran, Node'da module.exports.
+// Durum yazısı en çok 5 harflik sayfalardır, sırayla gösterilir; sığmayan yazı yine kayar. Tarayıcıda window.Ekran, Node'da module.exports.
 (function (kok, kur) {
 	const m = kur();
 	if (typeof module === "object" && module.exports) module.exports = m;
@@ -19,7 +19,7 @@
 		6: { body: "111100111101111" }, 7: { body: "111001001010010" }, 8: { body: "111101111101111" },
 		9: { body: "111101111001111" },
 		A: { body: "010101111101101" }, B: { body: "110101110101110" }, C: { body: C }, Ç: { body: C, bottom: "010" },
-		D: { body: "110101101101110" }, E: { body: "111100110100111" }, G: { body: G }, Ğ: { body: G, top: "111" },
+		D: { body: "110101101101110" }, E: { body: "111100110100111" }, F: { body: "111100110100100" }, G: { body: G }, Ğ: { body: G, top: "111" },
 		H: { body: "101101111101101" }, I: { body: I }, İ: { body: I, top: "010" }, K: { body: "101101110101101" },
 		L: { body: "100100100100111" }, M: { body: "101111101101101" }, N: { body: "110101101101101" },
 		O: { body: O }, Ö: { body: O, top: "101" }, P: { body: "110101110100100" }, R: { body: "110101110101101" },
@@ -30,24 +30,35 @@
 		"+": { body: "000010111010000" }, " ": { body: "000000000000000" },
 	};
 
-	/** Durum başına kısa Türkçe yazı; çalışırken canlı işçi / slot. */
-	function ekranYazisi(durum, g) {
+	/** Ekrana kaymadan sığan en uzun sayfa: 5 harf (22 px). */
+	const SAYFA_EN_COK = 5;
+
+	/**
+	 * Durum başına kısa Türkçe sayfalar; her sayfa ekrana sığar. Sayılı durumlar kelime ile sayıyı
+	 * sırayla gösterir ("ÇALIŞIYOR 2/3" kayarken çoğu an yarım görünüyordu). Tam ad ipucunda kalır.
+	 */
+	function ekranSayfalari(durum, g) {
 		switch (durum) {
 			case "working":
-				return `ÇALIŞIYOR ${g.calisan}/${g.slot}`;
+				return ["AKTİF", `${g.calisan}/${g.slot}`];
 			case "done":
-				return "BİTTİ";
+				return ["BİTTİ"];
 			case "error":
-				return "HATA";
+				return ["HATA"];
 			case "quota":
-				return "KOTA";
+				return ["KOTA"];
 			case "listening":
-				return "DİNLİYOR";
+				return ["KAYIT"];
 			case "notification":
-				return g.bildirim > 0 ? `BİLDİRİM ${g.bildirim > 9 ? "9+" : g.bildirim}` : "BİLDİRİM";
+				return g.bildirim > 0 ? ["YENİ", g.bildirim > 9 ? "9+" : String(g.bildirim)] : ["YENİ"];
 			default:
-				return "HAZIR";
+				return ["HAZIR"];
 		}
+	}
+
+	/** Sayfaların birleşimi, ör. "AKTİF 2/3". */
+	function ekranYazisi(durum, g) {
+		return ekranSayfalari(durum, g).join(" ");
 	}
 
 	const HUCRE = 4; // 3 px harf + 1 px boşluk
@@ -105,5 +116,5 @@
 		notification: "#fbf236",
 	};
 
-	return { FONT, ATLAS, RENK, ekranYazisi, genislik, kayar, donem, pikseller };
+	return { FONT, ATLAS, RENK, SAYFA_EN_COK, ekranSayfalari, ekranYazisi, genislik, kayar, donem, pikseller };
 });

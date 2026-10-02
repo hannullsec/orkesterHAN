@@ -5,7 +5,7 @@ import atlasUrl from "../../assets/mascot/atlas.png";
 import type { MascotState } from "../../lib/mascot-state";
 import { cn } from "../../lib/utils";
 import { MASCOT_ATLAS } from "./mascot-atlas";
-import { marqueePeriod, mascotScreenText, screenTextScrolls, textPixels, type MascotScreenInput } from "./mascot-screen";
+import { marqueePeriod, mascotScreenPages, mascotScreenText, screenTextScrolls, textPixels, type MascotScreenInput } from "./mascot-screen";
 
 const SCREEN_COLOR: Record<MascotState, string> = {
 	idle: "#00ff41",
@@ -30,6 +30,20 @@ function useMarquee(active: boolean, period: number): number {
 		return () => clearInterval(timer);
 	}, [active, period]);
 	return scroll;
+}
+
+/** How long each status page (e.g. "AKTİF" then "2/3") stays on the screen. */
+const PAGE_MS = 1300;
+
+function usePage(count: number, key: string): number {
+	const [page, setPage] = useState(0);
+	useEffect(() => {
+		setPage(0);
+		if (count < 2) return undefined;
+		const timer = setInterval(() => setPage((value) => (value + 1) % count), PAGE_MS);
+		return () => clearInterval(timer);
+	}, [count, key]);
+	return Math.min(page, Math.max(0, count - 1));
 }
 
 /** Plays one atlas row; "done" jumps twice and then settles into the idle loop. */
@@ -93,7 +107,10 @@ export function Mascot({
 	const [dx, dy] = rowMeta.screenOffsets[frame] ?? [0, 0];
 	const size = atlas.frameSize * scale;
 	const screen = atlas.screen;
-	const text = mascotScreenText(state, { workingCount, slotCount, notificationCount });
+	const screenInput = { workingCount, slotCount, notificationCount };
+	const pages = mascotScreenPages(state, screenInput);
+	const fullText = mascotScreenText(state, screenInput);
+	const text = pages[usePage(pages.length, fullText)] ?? "";
 	const scrolls = screenTextScrolls(text, screen.w);
 	const scroll = useMarquee(scrolls, marqueePeriod(text, screen.w));
 	const pixels = textPixels(text, screen.w, screen.h, scroll);
@@ -129,7 +146,8 @@ export function Mascot({
 				/>
 				<svg
 					aria-hidden="true"
-					data-screen-text={text}
+					data-screen-text={fullText}
+					data-screen-page={text}
 					data-screen-scrolls={scrolls ? "true" : "false"}
 					data-testid="mascot-screen"
 					height={screen.h * scale}

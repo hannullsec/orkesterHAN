@@ -1,7 +1,7 @@
 // Mascot screen text (orkesterHAN). Short Turkish status words drawn with a 3x5
 // pixel font; Turkish marks (İ dot, Ö/Ü dots, Ğ breve, Ç/Ş cedilla) use one
-// extra row above or below, so a glyph cell is 3x7. Text wider than the screen
-// scrolls as a marquee.
+// extra row above or below, so a glyph cell is 3x7. Status words are at most five
+// glyphs and alternate as pages; anything wider would still scroll as a marquee.
 
 import type { MascotState } from "../../lib/mascot-state";
 
@@ -26,7 +26,7 @@ export const FONT: Record<string, Glyph> = {
 	"6": { body: "111100111101111" }, "7": { body: "111001001010010" }, "8": { body: "111101111101111" },
 	"9": { body: "111101111001111" },
 	A: { body: "010101111101101" }, B: { body: "110101110101110" }, C: { body: C }, Ç: { body: C, bottom: "010" },
-	D: { body: "110101101101110" }, E: { body: "111100110100111" }, G: { body: G }, Ğ: { body: G, top: "111" },
+	D: { body: "110101101101110" }, E: { body: "111100110100111" }, F: { body: "111100110100100" }, G: { body: G }, Ğ: { body: G, top: "111" },
 	H: { body: "101101111101101" }, I: { body: I }, İ: { body: I, top: "010" }, K: { body: "101101110101101" },
 	L: { body: "100100100100111" }, M: { body: "101111101101101" }, N: { body: "110101101101101" },
 	O: { body: O }, Ö: { body: O, top: "101" }, P: { body: "110101110100100" }, R: { body: "110101110101101" },
@@ -37,28 +37,39 @@ export const FONT: Record<string, Glyph> = {
 	"+": { body: "000010111010000" }, " ": { body: "000000000000000" },
 };
 
-/** Short Turkish status text per state; working shows live workers / slots. */
-export function mascotScreenText(state: MascotState, input: MascotScreenInput): string {
+/** Longest word that fits the 22 px screen without scrolling (5 glyphs x 4 px - 1). */
+export const SCREEN_PAGE_MAX = 5;
+
+/**
+ * Short Turkish status pages per state. Every page fits the screen (at most
+ * five glyphs); states with a count show the word and the count in turn
+ * (orkesterHAN: "ÇALIŞIYOR 2/3" used to scroll and was often caught cut off).
+ * The full state name stays in the tooltip and aria label.
+ */
+export function mascotScreenPages(state: MascotState, input: MascotScreenInput): string[] {
 	switch (state) {
 		case "idle":
-			return "HAZIR";
+			return ["HAZIR"];
 		case "working":
-			return `ÇALIŞIYOR ${input.workingCount}/${input.slotCount}`;
+			return ["AKTİF", `${input.workingCount}/${input.slotCount}`];
 		case "done":
-			return "BİTTİ";
+			return ["BİTTİ"];
 		case "error":
-			return "HATA";
+			return ["HATA"];
 		case "quota":
-			return "KOTA";
+			return ["KOTA"];
 		case "listening":
-			return "DİNLİYOR";
+			return ["KAYIT"];
 		case "waiting":
-			return "BEKLİYOR";
+			return ["ONAY?"];
 		case "notification":
-			return input.notificationCount > 0
-				? `BİLDİRİM ${input.notificationCount > 9 ? "9+" : input.notificationCount}`
-				: "BİLDİRİM";
+			return input.notificationCount > 0 ? ["YENİ", input.notificationCount > 9 ? "9+" : String(input.notificationCount)] : ["YENİ"];
 	}
+}
+
+/** All pages joined, e.g. "AKTİF 2/3" (used for test ids and debugging). */
+export function mascotScreenText(state: MascotState, input: MascotScreenInput): string {
+	return mascotScreenPages(state, input).join(" ");
 }
 
 const CELL = 4; // 3 px glyph + 1 px gap

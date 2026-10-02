@@ -14,17 +14,33 @@ const counts = { workingCount: 2, slotCount: 3, notificationCount: 4 };
 describe("Mascot", () => {
 	it.each([
 		["idle", "HAZIR"],
-		["working", "ÇALIŞIYOR 2/3"],
+		["working", "AKTİF 2/3"],
 		["done", "BİTTİ"],
 		["error", "HATA"],
 		["quota", "KOTA"],
-		["listening", "DİNLİYOR"],
-		["notification", "BİLDİRİM 4"],
+		["listening", "KAYIT"],
+		["notification", "YENİ 4"],
 	] as const)("renders the %s row with screen text %j", (state, text) => {
 		render(<Mascot {...counts} state={state} />);
 		expect(screen.getByTestId("mascot")).toHaveAttribute("data-state", state);
 		expect(screen.getByTestId("mascot-sprite")).toHaveAttribute("data-row", state);
 		expect(screen.getByTestId("mascot-screen")).toHaveAttribute("data-screen-text", text);
+	});
+
+	it("alternates pages so long states never scroll off the screen", () => {
+		vi.useFakeTimers();
+		render(<Mascot {...counts} state="working" />);
+		const screenEl = screen.getByTestId("mascot-screen");
+		expect(screenEl).toHaveAttribute("data-screen-page", "AKTİF");
+		expect(screenEl).toHaveAttribute("data-screen-scrolls", "false");
+		act(() => {
+			vi.advanceTimersByTime(1300);
+		});
+		expect(screenEl).toHaveAttribute("data-screen-page", "2/3");
+		act(() => {
+			vi.advanceTimersByTime(1300);
+		});
+		expect(screenEl).toHaveAttribute("data-screen-page", "AKTİF");
 	});
 
 	it("covers every state", () => {

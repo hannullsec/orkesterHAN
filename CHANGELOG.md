@@ -46,6 +46,8 @@ First public release. Based on Agent Orchestrator `e1c3c706e` (Apache-2.0).
 - Microphone is disabled with a reason while voice is warming up; stuck "LISTENING" state removed.
 - Mascot shows ERROR when the daemon dies or a spawn is rejected, WAITING while a worker awaits approval, and counts
   playbook workers in WORKING n/m.
+- Mascot screen words always fit the 5-glyph screen: long states are shown as short pages in turn
+  (AKTİF ↔ 2/3, KAYIT, ONAY?, YENİ ↔ n) instead of a marquee that was often caught cut off.
 - Widget close no longer persists `enabled:false`; temp preference files are cleaned up.
 - Daemon exit codes shown readably (`4294967295` → `-1 (0xFFFFFFFF)`) and localized.
 - Playbook: `[P]` items without `bagimli:` join the first parallel wave; a worker that reports "could not do it" fails

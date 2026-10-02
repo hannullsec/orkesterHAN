@@ -1,7 +1,11 @@
 // Widget arayüzü: maskot animasyonu, ekran yazısı, ses düğmesi ve konuşma balonu.
 /* global Ekran, Balon, Kayit */
 (function () {
-	const { ATLAS, RENK, ekranYazisi, kayar, donem, pikseller } = Ekran;
+	const { ATLAS, RENK, ekranSayfalari, kayar, donem, pikseller } = Ekran;
+	const SAYFA_MS = 1300;
+	let sayfa = 0;
+	let sayfaZaman = null;
+	let sonSayfalar = "";
 	const OLCEK = 3;
 	const KAYAN_MS = 110;
 	const ETIKET = {
@@ -61,13 +65,27 @@
 
 	function yaziCiz() {
 		const d = etkinDurum();
-		const yazi = ekranYazisi(d, gorunum);
+		const sayfalar = ekranSayfalari(d, gorunum);
+		const tum = sayfalar.join(" ");
+		if (tum !== sonSayfalar) {
+			sonSayfalar = tum;
+			sayfa = 0;
+			clearInterval(sayfaZaman);
+			if (sayfalar.length > 1) {
+				sayfaZaman = setInterval(() => {
+					sayfa = (sayfa + 1) % sayfalar.length;
+					yaziCiz();
+				}, SAYFA_MS);
+			}
+		}
+		const yazi = sayfalar[Math.min(sayfa, sayfalar.length - 1)];
 		const { w, h } = ATLAS.ekran;
 		const ekran = $("ekran");
 		ekran.setAttribute("viewBox", `0 0 ${w} ${h}`);
 		ekran.setAttribute("width", w * OLCEK);
 		ekran.setAttribute("height", h * OLCEK);
-		ekran.dataset.yazi = yazi;
+		ekran.dataset.yazi = tum;
+		ekran.dataset.sayfa = yazi;
 		ekran.style.filter = `drop-shadow(0 0 ${OLCEK}px ${RENK[d]}88)`;
 		ekran.replaceChildren(
 			...pikseller(yazi, w, h, kayma).map(([x, y]) => {

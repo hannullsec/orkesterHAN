@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MASCOT_STATES } from "../../lib/mascot-state";
-import { FONT, marqueePeriod, mascotScreenText, screenTextScrolls, textPixels } from "./mascot-screen";
+import { FONT, marqueePeriod, mascotScreenPages, mascotScreenText, screenTextScrolls, SCREEN_PAGE_MAX, textPixels } from "./mascot-screen";
 
 const input = { workingCount: 2, slotCount: 3, notificationCount: 12 };
 const SCREEN = { w: 22, h: 13 };
@@ -8,8 +8,18 @@ const SCREEN = { w: 22, h: 13 };
 describe("mascot screen (orkesterHAN)", () => {
 	it("shows short Turkish status words, never the old NULL", () => {
 		const texts = MASCOT_STATES.map((state) => mascotScreenText(state, input));
-		expect(texts).toEqual(["HAZIR", "ÇALIŞIYOR 2/3", "BİTTİ", "HATA", "KOTA", "DİNLİYOR", "BİLDİRİM 9+", "BEKLİYOR"]);
+		expect(texts).toEqual(["HAZIR", "AKTİF 2/3", "BİTTİ", "HATA", "KOTA", "KAYIT", "YENİ 9+", "ONAY?"]);
 		expect(texts.join(" ")).not.toContain("NULL");
+	});
+
+	it("fits every page on the screen without scrolling", () => {
+		const many = { workingCount: 12, slotCount: 10, notificationCount: 99 };
+		for (const state of MASCOT_STATES) {
+			for (const page of [...mascotScreenPages(state, input), ...mascotScreenPages(state, many)]) {
+				expect(Array.from(page).length, `${state}: ${page}`).toBeLessThanOrEqual(SCREEN_PAGE_MAX);
+				expect(screenTextScrolls(page, SCREEN.w), `${state}: ${page}`).toBe(false);
+			}
+		}
 	});
 
 	it("has a glyph for every character it can show", () => {

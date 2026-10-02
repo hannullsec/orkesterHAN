@@ -44,7 +44,7 @@ test("CLI durum yazar, kaynak değişimi yayınlar", async () => {
 	assert.equal(ana(["durum", "bildirim", "--bildirim", "12", "--mesaj", "PR hazır"], { klasor, ...sessiz }), 0);
 	await k.yokla();
 	assert.equal(yayin.at(-1).durum, "notification");
-	assert.equal(Ekran.ekranYazisi("notification", yayin.at(-1)), "BİLDİRİM 9+");
+	assert.equal(Ekran.ekranYazisi("notification", yayin.at(-1)), "YENİ 9+");
 	assert.equal(yayin.at(-1).mesaj, "PR hazır");
 });
 
@@ -113,9 +113,16 @@ test("7 durumun hepsi atlasta satır ve ekranda Türkçe yazı alır", () => {
 		assert.ok(Ekran.RENK[d], d);
 		return Ekran.ekranYazisi(d, g);
 	});
-	assert.deepEqual(yazilar, ["HAZIR", "ÇALIŞIYOR 2/3", "BİTTİ", "HATA", "KOTA", "DİNLİYOR", "BİLDİRİM"]);
+	assert.deepEqual(yazilar, ["HAZIR", "AKTİF 2/3", "BİTTİ", "HATA", "KOTA", "KAYIT", "YENİ"]);
 	for (const y of yazilar) for (const h of y) assert.ok(Ekran.FONT[h], `yazı tipinde yok: ${h}`);
 	assert.ok(Ekran.kayar("ÇALIŞIYOR 2/3", Ekran.ATLAS.ekran.w), "uzun yazı kayar");
+	const cok = { calisan: 12, slot: 10, bildirim: 99 };
+	for (const d of Object.keys(durum.DURUMLAR)) {
+		for (const s of [...Ekran.ekranSayfalari(d, g), ...Ekran.ekranSayfalari(d, cok)]) {
+			assert.ok(Array.from(s).length <= Ekran.SAYFA_EN_COK, `${d}: ${s}`);
+			assert.equal(Ekran.kayar(s, Ekran.ATLAS.ekran.w), false, `sayfa kaymadan sığar: ${s}`);
+		}
+	}
 	assert.equal(Ekran.kayar("HATA", Ekran.ATLAS.ekran.w), false);
 });
 

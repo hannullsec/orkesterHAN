@@ -182,6 +182,8 @@ Eski betik: `moduller/playbook/playbook.ps1` aynı biçimi okur (çekirdek sür�
   **HATA** (`ci_failed`, başlatması başarısız işçi, daemon'un reddettiği yeni görev (6 sn) ya da **daemon kapandı**),
   **KOTA** (tüm Codex slotları dolu; ipucunda sıfırlanma), **DİNLİYOR** (kayıt sırasında),
   **BİLDİRİM n** (yeni okunmamış bildirim, 6 sn). Düğmeler: yeni görev, ses, bildirim merkezi.
+  Ekran 5 harf genişliğindedir; ekranda kısa sözcükler görünür, sayılı durumlar sırayla döner: HAZIR, AKTİF ↔ n/m, BİTTİ,
+  ONAY? (bekliyor), HATA, KOTA, KAYIT (dinliyor), YENİ ↔ n (bildirim). Tam durum adı ipucunda ve ekran okuyucu etiketindedir.
 - Maskotun mikrofonu ses hazır olunca etkindir: sohbet kutusu açıksa onda, değilse **masaüstü widget balonunda** dikte eder
   (widget gizliyse açılır). Ses kullanılamıyorsa düğme gri ve ipucunda nedeni yazar (ör. model bulunamadı).
 - CLI'dan (`spawn`) başlatılıp hemen reddedilen görev kayıt bırakmadığı için maskota yansımaz; hatası CLI çıktısındadır.

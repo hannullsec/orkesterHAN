@@ -414,3 +414,7 @@ Kaynak: saha test raporu (`orkestra-test.md`) (H2, H3, O1–O6, D3, D4, D5-i18n)
   "Daemon exited with" mesajı); fix2'nin sinyal metni çakışmasın diye `daemon.message.exitedWithSignal` anahtarına taşındı.
 - Belgeler: `README.md`, `README.tr.md`, `CHANGELOG.md`, `NOTICE`; upstream README `docs/UPSTREAM-README.md`'ye taşındı.
   Modül deposu (`moduller/`) bu depoya alındı.
+- Maskot ekranı: durum yazıları en çok 5 harflik sayfalar (`mascot-screen.ts` `mascotScreenPages`, `SCREEN_PAGE_MAX`; `F` glifi),
+  `Mascot.tsx` sayfaları 1,3 sn'de bir döndürür (`data-screen-page`); kayan yazı yalnız yedek. Aynısı
+  `moduller/maskot-widget/src/renderer/{ekran,widget}.js` (`ekranSayfalari`). Testler: `mascot-screen.test.ts`, `Mascot.test.tsx`,
+  `moduller/maskot-widget/test/durum.test.js`. `docs/screenshots` altındaki kullanılmayan upstream görselleri kaldırıldı.
